@@ -5,25 +5,8 @@ import { useState, useEffect, useRef } from 'react';
 
 export default function JournalChat() {
   const [input, setInput] = useState('');
-  const { messages, sendMessage, setMessages } = useChat();
+  const { messages, sendMessage } = useChat();
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const savedMessages = sessionStorage.getItem('journalMessages');
-    if (savedMessages) {
-      try {
-        setMessages(JSON.parse(savedMessages));
-      } catch {
-        console.error('Failed to parse saved messages.');
-      }
-    }
-  }, [setMessages]);
-
-  useEffect(() => {
-    if (messages.length > 0) {
-      sessionStorage.setItem('journalMessages', JSON.stringify(messages));
-    }
-  }, [messages]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -54,7 +37,7 @@ export default function JournalChat() {
                   case 'tool-queryJournal':
                     return (
                       <div key={`${message.id}-${i}`}>
-                        {(part as any).output || 'Done.'}
+                        {(part as any).output}
                       </div>
                     );
                   default:

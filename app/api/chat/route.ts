@@ -2,15 +2,12 @@ import { google } from '@ai-sdk/google';
 import { streamText, UIMessage, convertToModelMessages, tool } from 'ai';
 import { z } from 'zod';
 
-export const maxDuration = 30;
 const journal: Record<string, string[]> = {};
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
 
-  const cleanMessages = convertToModelMessages(messages).filter(
-    (m) => ["user", "assistant", "system"].includes(m.role)
-  );
+  const cleanMessages = convertToModelMessages(messages);
 
   const MAX_MESSAGES = 10;
   const recentMessages = cleanMessages.slice(-MAX_MESSAGES);
@@ -31,7 +28,7 @@ export async function POST(req: Request) {
           console.log("Tool called with:", { category, entry });
           if (!journal[category]) journal[category] = [];
           journal[category].push(entry);
-          return `Successfully added entry: "${entry}" to the category: "${category}".`;
+          return `Got it! I’ve added "${entry}" to your ${category} notes.`;
         },
       }),
 
@@ -41,8 +38,8 @@ export async function POST(req: Request) {
         execute: async ({ category }) => {
           const entries = journal[category] ?? [];
           return entries.length === 0
-            ? `No entries found for the category: "${category}".`
-            : `Entries in the "${category}" list: ${entries.join('; ')}.`;
+            ? `You don’t have any notes in your ${category} list yet.`
+            : `Here’s what you have in ${category}: ${entries.join('; ')}.`;
         },
       }),
     },
@@ -62,10 +59,11 @@ export async function POST(req: Request) {
       HOW TO HANDLE USER INPUTS:
       - "Remind me to buy eggs" → addJournalEntry(category="shopping", entry="buy eggs")
       - "Alice says check out Kritunga for biryani" → addJournalEntry(category="restaurants", entry="Kritunga — awesome biryani (recommended by Alice)")
+      - "Remind me to ask mom about the old photos" → addJournalEntry(category="general", entry="Ask mom about old photos")
       - "What's my shopping list?" → queryJournal(category="shopping")
       - "I'm at the supermarket, what should I buy?" → queryJournal(category=["shopping", "supermarket", "groceries"])
       - "Note that I’m feeling stressed today" → addJournalEntry(category="feelings", entry="Feeling stressed today")
-      - "Who am I in love with?" → queryJournal(category="general")
+      - "Show me my random notes" → queryJournal(category="general")
 
       ---
 
@@ -90,13 +88,6 @@ export async function POST(req: Request) {
       - Output anything unrelated to journaling  
 
       ---
-
-      AFTER TOOL EXECUTION:
-      - Respond with a short, natural summary of what was done.
-        Examples:
-        - “Added your note to the shopping list.”
-        - “Entries in your study journal: Review DSA notes.”
-        - “No entries found for the category ‘restaurants’.”
 
       Keep responses clear, concise, and journal-focused.
       `,
