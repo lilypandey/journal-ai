@@ -2,6 +2,7 @@
 
 A simple journaling app with a chat interface powered by Google Gemini AI and Vercel AI SDK, where users can add and query journal entries through a chat like interface.
 
+[GitHub Repository](https://github.com/lilypandey/journal-ai)
 
 ## Features
 
@@ -57,3 +58,6 @@ A simple journaling app with a chat interface powered by Google Gemini AI and Ve
 
 4. **Open** `http://localhost:3000`
 
+
+![light theme](public/ui-0.png)
+![dark theme](public/ui-1.png)
